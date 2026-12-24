@@ -1,0 +1,28 @@
+name: Woof Woof Offline CI & Security Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-foss:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Run unit tests and build :app-foss debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :core:testDebugUnitTest :app-foss:assembleDebug --no-daemon
+
+      - name: Run offline APK security gate
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          chmod +x ci/scripts/verify-apk-security.sh
+          bash ci/scripts/verify-apk-security.sh app-foss/build/outputs/apk/debug/app-foss-debug.apk --offline
