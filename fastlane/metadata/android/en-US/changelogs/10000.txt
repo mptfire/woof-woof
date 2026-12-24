@@ -1,0 +1,7 @@
+Initial public v0.1.0 release of Woof Woof Offline — The App Checker:
+• Provably 100% offline build (zero INTERNET permission, zero Google SDKs, zero telemetry)
+• Sharp 0dp borderless monospace terminal UI with Light Purple & OLED Dark themes
+• Unique 4-pillar deterministic WOOF AUDIT GRADE with severity-grouped findings and risk explainers
+• Instant per-app inspection + live progress bar for base/split APK SHA-256, cert SHA-256, TLV v1/v2/v3 signature scheme, and 49 offline tracker SDK signatures
+• Smart one-time auto-grouping + custom user groups with JSON stack export/import
+• Security-graded terminal change log + offline SHA-256 / bundle verification + CSV/TXT/JSON/HTML/PDF SAF exports

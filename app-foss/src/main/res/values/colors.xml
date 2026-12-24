@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lightBg">#F7F4FF</color>
+    <color name="obsidianBg">#0D0D12</color>
+    <color name="woof_obsidian_bg">#0D0D12</color>
+    <color name="woof_surface_card">#161622</color>
+    <color name="woof_ember_primary">#E8590C</color>
+    <color name="woof_ember_glow">#FF6A3D</color>
+    <color name="woof_nostr_purple">#A855F7</color>
+    <color name="woof_bitcoin_gold">#F59E0B</color>
+    <color name="woof_verified_green">#22C55E</color>
+    <color name="woof_critical_red">#EF4444</color>
+</resources>

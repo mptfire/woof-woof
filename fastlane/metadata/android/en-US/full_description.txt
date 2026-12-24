@@ -1,0 +1,12 @@
+Woof Woof Offline (The App Checker) is a clean-room, GPL-3.0 Android app security and privacy checker — built with zero INTERNET permission, zero Google SDKs, zero ads, and zero telemetry.
+
+CORE INSPECTION (100% OFFLINE)
+• Full package inventory: versions, SDK levels, installer source, split APK info, signing certificate SHA-256, APK signature scheme (v1/v2/v3), and on-demand base + split APK SHA-256 hashes with live per-app deep-scan progress.
+• Embedded offline tracker SDK scanner (49 signatures matched locally against app DEX bytecode — zero network calls).
+• Unique 4-pillar deterministic WOOF AUDIT GRADE (Hardening, Exposure, Privacy, Hygiene) with 4 severity-grouped findings (CRITICAL, HIGH, MEDIUM, INFO) and built-in plain-language risk explainers.
+• Accurate exported-component analysis (excludes standard launcher entrypoints & disabled components; checks app-level permission fallbacks and read/write provider guards).
+• Terminal security-graded change log: tracks installs, updates, version downgrades, removals, targetSdk drops, new dangerous permissions, and certificate changes.
+• Smart one-time auto-grouping + custom user app groups (with long-press batch moves and portable JSON app-stack export/import).
+• Offline APK hash & bundle verifier (paste SHA-256 or import local SHA256SUMS, GitHub Release JSON, F-Droid index-v2, or NIP-82 bundles).
+• Local-first reports (CSV with formula-injection protection, TXT, JSON, HTML, PDF), APK extraction, and icon saving via Storage Access Framework.
+• Privacy hardening: optional FLAG_SECURE screenshot blocking and device PIN/biometric App Lock.

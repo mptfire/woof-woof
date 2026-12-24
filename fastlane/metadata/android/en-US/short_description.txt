@@ -1,0 +1,1 @@
+100% offline Android app security checker, 4-pillar auditor & APK verifier.

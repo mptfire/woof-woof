@@ -1,0 +1,43 @@
+name: Woof Woof Security & Reproducible Gate
+on: [push, pull_request]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2 pinned SHA
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1 pinned SHA
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # REVIEW PATCH: bare runners need cmdline-tools + build-tools
+      # for apkanalyzer / zipalign used by verify-apk-security.sh
+      - name: Ensure Android build tools
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER=$(command -v sdkmanager || true)
+          [ -n "$SDKMANAGER" ] && yes | "$SDKMANAGER" --licenses >/dev/null || true
+          [ -n "$SDKMANAGER" ] && "$SDKMANAGER" --install "build-tools;36.0.0" >/dev/null || true
+
+      - name: Build Debug APKs (:app-foss + :app-nostr)
+        run: ./gradlew :app-foss:assembleDebug :app-nostr:assembleDebug --no-daemon
+
+      - name: Run Security & Alignment Gate
+        run: |
+          chmod +x ci/scripts/verify-apk-security.sh
+          ./ci/scripts/verify-apk-security.sh app-foss/build/outputs/apk/debug/app-foss-debug.apk debug
+          ./ci/scripts/verify-apk-security.sh app-nostr/build/outputs/apk/debug/app-nostr-debug.apk debug
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 pinned SHA
+        with:
+          name: woof-debug-apks
+          path: |
+            app-foss/build/outputs/apk/debug/*.apk
+            app-nostr/build/outputs/apk/debug/*.apk
+
+      # Release gate runs from ci/scripts/release-ngit-zapstore.sh
+      # (verify-apk-security.sh <apk> release — hard-fails on any
+      # DependencyInfoBlock / forbidden package / misalignment).
