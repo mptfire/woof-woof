@@ -1,0 +1,7 @@
+{
+  "id": "de.mptfire.woofwoof.foss",
+  "url": "https://github.com/mptfire/woof-woof",
+  "author": "mptfire",
+  "name": "Woof Woof Offline — The App Checker",
+  "additionalSettings": "{\"apkFilterRegEx\":\"woof-woof-offline-.*\\\\.apk$\",\"invertAPKFilter\":false,\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"verifyLatestTag\":false,\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"autoApkFilterByArch\":false,\"appName\":\"Woof Woof Offline\"}"
+}

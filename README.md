@@ -16,6 +16,15 @@
 - **Local-First Exports & Offline Verification**: CSV (formula-injection safe), TXT, JSON, HTML, PDF, APK extraction, icon saving, single-hash paste check, and offline `SHA256SUMS` / GitHub Release / F-Droid `index-v2` / NIP-82 bundle verification via Storage Access Framework.
 - **Privacy Hardening**: Optional `FLAG_SECURE` screenshot blocking, device PIN/biometric App Lock, and `android:allowBackup="false"`.
 
+## Install & Auto-Update
+
+- **Zapstore:** [zapstore.dev/apps/de.mptfire.woofwoof.foss](https://zapstore.dev/apps/de.mptfire.woofwoof.foss)
+- **Obtainium (recommended for GitHub auto-updates):**
+  1. Open Obtainium → **Add App** → paste `https://github.com/mptfire/woof-woof` (APK filter: `woof-woof-offline-.*\.apk$`), **or**
+  2. Download [`obtainium.json`](https://raw.githubusercontent.com/mptfire/woof-woof/main/obtainium.json) and import it via **Settings → Import/Export → Import Obtainium JSON**.
+- **Direct APK:** [GitHub Releases](https://github.com/mptfire/woof-woof/releases/latest)
+- **F-Droid:** Eligible after the 6-month public maintenance window (`2027-06-24`; recipe already staged at `fdroid/de.mptfire.woofwoof.foss.yml`).
+
 ## Verify Your Download
 
 ```bash
