@@ -1,0 +1,28 @@
+Categories:
+  - System
+  - Security
+License: GPL-3.0-only
+AuthorName: mptfire
+SourceCode: https://github.com/mptfire/woof-woof
+IssueTracker: https://github.com/mptfire/woof-woof/issues
+
+AutoName: Woof Woof (Offline)
+
+AllowedAPKSigningKeys: b90af596abd0d2506cc55585d9eeddd6da9ed93345cb9182a1a6a8576e017aeb
+
+RepoType: git
+Repo: https://github.com/mptfire/woof-woof.git
+Binaries: https://github.com/mptfire/woof-woof/releases/download/v%v/woof-woof-offline-v%v.apk
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 10000
+    commit: v0.1.0
+    subdir: app-foss
+    gradle:
+      - yes
+    output: build/outputs/apk/release/app-foss-release-unsigned.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: version.properties|VERSION_CODE=(\d+)|.|VERSION_NAME=(.+)

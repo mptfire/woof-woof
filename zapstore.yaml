@@ -1,0 +1,15 @@
+repository: https://github.com/mptfire/woof-woof
+release_source: https://github.com/mptfire/woof-woof
+release_filter: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+match: 'woof-woof-offline-.*\.apk$'
+
+name: Woof Woof Offline — The App Checker
+summary: 100% offline Android app security checker, 4-pillar auditor & APK verifier.
+license: GPL-3.0-only
+tags:
+  - security
+  - privacy
+  - offline
+  - audit
+  - foss
+metadata_sources: [fastlane, github]
