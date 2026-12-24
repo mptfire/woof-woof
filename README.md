@@ -18,12 +18,15 @@
 
 ## Install & Auto-Update
 
+- **Self-Hosted F-Droid Repo (F-Droid / Droid-ify / Neo Store):**
+  - **One-tap add page:** [mptfire.github.io/fdroid-repo](https://mptfire.github.io/fdroid-repo/)
+  - **Repo URL:** `https://mptfire.github.io/fdroid-repo/fdroid/repo`
+  - **Fingerprint:** `64110F0077CC516A1C211E60DC1EBECA08E9880E156BBCC5DC98B59567DE6B24`
 - **Zapstore:** [zapstore.dev/apps/de.mptfire.woofwoof.foss](https://zapstore.dev/apps/de.mptfire.woofwoof.foss)
-- **Obtainium (recommended for GitHub auto-updates):**
+- **Obtainium (GitHub auto-updates):**
   1. Open Obtainium → **Add App** → paste `https://github.com/mptfire/woof-woof` (APK filter: `woof-woof-offline-.*\.apk$`), **or**
   2. Download [`obtainium.json`](https://raw.githubusercontent.com/mptfire/woof-woof/main/obtainium.json) and import it via **Settings → Import/Export → Import Obtainium JSON**.
 - **Direct APK:** [GitHub Releases](https://github.com/mptfire/woof-woof/releases/latest)
-- **F-Droid:** Eligible after the 6-month public maintenance window (`2027-06-24`; recipe already staged at `fdroid/de.mptfire.woofwoof.foss.yml`).
 
 ## Verify Your Download
 
