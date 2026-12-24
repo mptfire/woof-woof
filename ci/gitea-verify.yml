@@ -22,21 +22,19 @@ jobs:
           [ -n "$SDKMANAGER" ] && yes | "$SDKMANAGER" --licenses >/dev/null || true
           [ -n "$SDKMANAGER" ] && "$SDKMANAGER" --install "build-tools;36.0.0" >/dev/null || true
 
-      - name: Build Debug APKs (:app-foss + :app-nostr)
-        run: ./gradlew :app-foss:assembleDebug :app-nostr:assembleDebug --no-daemon
+      - name: Build Debug APK (:app-foss)
+        run: ./gradlew :app-foss:assembleDebug --no-daemon
 
       - name: Run Security & Alignment Gate
         run: |
           chmod +x ci/scripts/verify-apk-security.sh
           ./ci/scripts/verify-apk-security.sh app-foss/build/outputs/apk/debug/app-foss-debug.apk debug
-          ./ci/scripts/verify-apk-security.sh app-nostr/build/outputs/apk/debug/app-nostr-debug.apk debug
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 pinned SHA
         with:
           name: woof-debug-apks
           path: |
             app-foss/build/outputs/apk/debug/*.apk
-            app-nostr/build/outputs/apk/debug/*.apk
 
       # Release gate runs from ci/scripts/release-ngit-zapstore.sh
       # (verify-apk-security.sh <apk> release — hard-fails on any

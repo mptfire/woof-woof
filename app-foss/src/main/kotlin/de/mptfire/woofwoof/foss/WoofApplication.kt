@@ -35,7 +35,7 @@ val fossAppModule = module {
     viewModel { AppListViewModel(androidContext(), get(), get(), get(), get()) }
     viewModel { params -> AppDetailViewModel(get(), get(), params.get()) }
     viewModel { params -> SnapshotDetailViewModel(get(), params.get()) }
-    viewModel { SmartAnalysisViewModel(androidContext(), get(), get(), get(), get()) }
+    viewModel { SmartAnalysisViewModel(androidContext(), get(), get(), get(), get(), get()) }
     viewModel { ChangeLogViewModel(get(), get(), get()) }
     viewModel { ExportViewModel(get(), get(), get(), get()) }
     viewModel { SettingsViewModel(androidContext(), get(), get(), get(), get()) }

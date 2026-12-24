@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- NEVER expose files/ or database/ via FileProvider -->
-<paths>
-    <cache-path name="exports" path="exports/" />
-    <cache-path name="icon_share" path="icon_share/" />
-    <cache-path name="extracted" path="extracted/" />
-</paths>

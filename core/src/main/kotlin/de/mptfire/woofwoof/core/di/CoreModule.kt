@@ -38,5 +38,5 @@ val coreModule = module {
     single { ReportExporter(androidContext()) }
     single { ApkExtractor(androidContext()) }
     single { IconSaver(androidContext()) }
-    single<RelayCatalog> { NoopRelayCatalog() } // :app-nostr overrides
+    single<RelayCatalog> { NoopRelayCatalog() }
 }
