@@ -7,21 +7,24 @@ import de.mptfire.woofwoof.core.db.AppSnapshotEntity
 
 /**
  * 100% offline deterministic app auto-grouper.
- * Combines Android ApplicationInfo.category (API 26-31+) with broad, clean-room
- * domain/package/label heuristics across 10 practical groups:
- *   Privacy, Finance, Social, Work, Media, Travel, Shopping, Health, Games, Tools.
+ * Combines Android ApplicationInfo.category (API 26-31+), legacy FLAG_IS_GAME,
+ * and broad clean-room domain/package/label heuristics across 11 practical groups:
+ *   Privacy, Finance, Social, Work, Media, Travel, Shopping, Health, Sports, Games, Tools.
  * Never touches apps already manually grouped by the user.
  */
 object AppAutoGrouper {
 
-    const val AUTO_GROUP_VERSION = 2
+    const val AUTO_GROUP_VERSION = 3
 
     fun classify(context: Context, apps: List<AppSnapshotEntity>): Map<String, String> {
         val pm = context.packageManager
         val out = LinkedHashMap<String, String>(apps.size)
         for (app in apps) {
-            val cat = runCatching { pm.getApplicationInfo(app.packageName, 0).category }.getOrDefault(-1)
-            val group = classifyOne(app.packageName, app.label, cat)
+            val ai = runCatching { pm.getApplicationInfo(app.packageName, 0) }.getOrNull()
+            val cat = ai?.category ?: -1
+            @Suppress("DEPRECATION")
+            val isLegacyGame = ai != null && (ai.flags and ApplicationInfo.FLAG_IS_GAME) != 0
+            val group = classifyOne(app.packageName, app.label, cat, isLegacyGame)
             if (group != null) {
                 out[app.packageName] = group
             }
@@ -30,7 +33,12 @@ object AppAutoGrouper {
     }
 
     /** Pure-JVM testable classifier. */
-    fun classifyOne(packageName: String, label: String, osCategory: Int): String? {
+    fun classifyOne(
+        packageName: String,
+        label: String,
+        osCategory: Int,
+        isLegacyGame: Boolean = false,
+    ): String? {
         val pkg = packageName.lowercase()
         val lbl = label.lowercase()
         val hay = "$pkg $lbl"
@@ -40,7 +48,8 @@ object AppAutoGrouper {
         if (matchesAny(hay, PRIVACY_KEYWORDS)) return "Privacy"
         if (matchesAny(hay, FINANCE_KEYWORDS)) return "Finance"
 
-        // 2. Native Android OS category (API 26+, plus ACCESSIBILITY on API 31+)
+        // 2. Native Android OS category (API 26+, ACCESSIBILITY on API 31+) & legacy FLAG_IS_GAME
+        if (isLegacyGame) return "Games"
         val fromOs = when {
             osCategory == ApplicationInfo.CATEGORY_GAME -> "Games"
             osCategory == ApplicationInfo.CATEGORY_SOCIAL -> "Social"
@@ -58,6 +67,7 @@ object AppAutoGrouper {
         // 3. Broad domain heuristics for CATEGORY_UNDEFINED apps
         return when {
             matchesAny(hay, GAMES_KEYWORDS) -> "Games"
+            matchesAny(hay, SPORTS_KEYWORDS) -> "Sports"
             matchesAny(hay, SOCIAL_KEYWORDS) -> "Social"
             matchesAny(hay, TRAVEL_KEYWORDS) -> "Travel"
             matchesAny(hay, SHOPPING_KEYWORDS) -> "Shopping"
@@ -79,7 +89,7 @@ object AppAutoGrouper {
         "openkeychain", "privacy", "pgp", "gpg", "dns", "adaway", "rethink", "shelter",
         "insular", "graphene", "calyx", "ivpn", "tailscale", "zerotier", "shizuku",
         "magisk", "kernelsu", "amber", "signer", "keyguard", "passbolt", "ente.auth",
-        "cryptomator", "veracrypt", "exif", "scramble", "trackercontrol",
+        "cryptomator", "veracrypt", "exif", "scramble", "trackercontrol", "citrine",
     )
 
     private val FINANCE_KEYWORDS = listOf(
@@ -90,17 +100,24 @@ object AppAutoGrouper {
         "expense", "invoice", "accounting", "wise", "revolut", "paypal", "stripe",
         "n26", "sparkasse", "dkb", "comdirect", "consors", "scalable", "klarna",
         "bunq", "monzo", "starling", "coinbase", "kraken", "binance", "bisq", "robosats",
-        "peachbitcoin", "relai", "strike", "payback", "walletconnect",
+        "peachbitcoin", "relai", "strike", "payback", "walletconnect", "pump.fun",
     )
 
     private val SOCIAL_KEYWORDS = listOf(
-        "chat", "messag", "signal", "matrix", "element", "telegram", "whatsapp",
-        "nostr", "primal", "damus", "yakihonne", "snort", "coracle",
-        "wisp", "firewisp", "mastodon", "fediverse", "tusky", "bluesky", "bsky",
-        "discord", "reddit", "lemmy", "forum", "dialer", "contacts", "threema",
-        "session", "simplex", "briar", "molly", "conversations", "xabber", "xmpp",
-        "deltachat", "viber", "skype", "instagram", "facebook", "linkedin", "twitter",
-        "threads", "snapchat", "tiktok", "twitch", "irc", "freenode", "libera",
+        "social.", "chat", "messag", "signal", "matrix", "element", "telegram", "whatsapp",
+        "nostr", "primal", "damus", "yakihonne", "snort", "coracle", "ditto", "noornote",
+        "pearnote", "grimoire", "tbone", "wisp", "firewisp", "mastodon", "fediverse",
+        "tusky", "bluesky", "bsky", "discord", "reddit", "lemmy", "forum", "dialer",
+        "contacts", "threema", "session", "simplex", "briar", "molly", "conversations",
+        "xabber", "xmpp", "deltachat", "viber", "skype", "instagram", "facebook",
+        "linkedin", "twitter", "threads", "snapchat", "tiktok", "twitch", "irc",
+        "freenode", "libera",
+    )
+
+    private val SPORTS_KEYWORDS = listOf(
+        "golf", "caddie", "hole19", "albatros", "tennis", "football", "soccer",
+        "basketball", "baseball", "cricket", "rugby", "ski", "snowboard", "surf",
+        "swim", "sport", "openlift", "strava", "komoot", "alltrails",
     )
 
     private val WORK_KEYWORDS = listOf(
@@ -111,36 +128,39 @@ object AppAutoGrouper {
         "slack", "teams", "zoom", "meet", "jitsi", "nextcloud", "owncloud", "syncthing",
         "libreoffice", "collabora", "thunderbird", "k9", "fairemail", "tuta", "fastmail",
         "claude", "chatgpt", "openai", "ollama", "pocketpal", "perplexity", "gemini",
-        "copilot", "work", "hr", "timesheet", "expense", "scanner", "ocr", "print",
+        "copilot", "work", "hr", "timesheet", "scanner", "ocr", "print",
     )
 
     private val MEDIA_KEYWORDS = listOf(
-        "music", "podcast", "radio", "audio", "video", "player", "vlc", "mpv", "kodi",
-        "gallery", "photo", "camera", "opencamera", "gcam", "newpipe", "pipepipe",
-        "tubular", "grayjay", "libreTube", "libretube", "youtube", "spotify", "tidal",
-        "bandcamp", "soundcloud", "jellyfin", "plex", "emby", "subsonic", "symfonium",
-        "antennapod", "audiobook", "voice", "recorder", "ebook", "koreader", "kindle",
-        "calibre", "comic", "manga", "mihon", "tachiyomi", "netflix", "disney", "primevideo",
-        "cinema", "tv", "iptv", "stream", "editor", "snapseed", "lightroom", "gimp",
+        "music", "podcast", "podtunes", "tunes", "radio", "audio", "video", "player",
+        "vlc", "mpv", "kodi", "gallery", "photo", "camera", "opencamera", "gcam",
+        "newpipe", "pipepipe", "tubular", "grayjay", "libretube", "youtube", "ytdl",
+        "revanced", "spotify", "tidal", "bandcamp", "soundcloud", "jellyfin", "plex",
+        "emby", "subsonic", "symfonium", "antennapod", "audiobook", "voice", "recorder",
+        "ebook", "koreader", "kindle", "calibre", "comic", "manga", "mihon", "tachiyomi",
+        "netflix", "disney", "primevideo", "cinema", "tv", "iptv", "stream", "capcut",
+        "snapseed", "lightroom", "gimp",
     )
 
     private val TRAVEL_KEYWORDS = listOf(
         "maps", "osmand", "organicmaps", "comaps", "magic.earth", "waze", "navigation",
-        "gps", "gpx", "transit", "bahn", "db.navigator", "train", "rail", "bus", "metro",
-        "subway", "flight", "airline", "lufthansa", "ryanair", "easyjet", "booking",
-        "airbnb", "hotel", "hostel", "uber", "bolt", "freenow", "taxi", "lyft", "lime",
-        "tier", "voi", "park", "easypark", "parkster", "paybyphone", "charge", "evmap",
-        "abrp", "komoot", "strava", "alltrails", "hiking", "bike", "scooter", "car",
-        "auto", "fuel", "tank", "blablacar", "flixbus", "rome2rio", "tripadvisor",
+        "navigator", "hafas", "gps", "gpx", "transit", "bahn", "train", "rail", "bus",
+        "metro", "subway", "flight", "airline", "lufthansa", "ryanair", "easyjet",
+        "booking", "airbnb", "hotel", "hostel", "uber", "bolt", "freenow", "taxi",
+        "lyft", "lime", "tier", "voi", "park", "easypark", "parkster", "paybyphone",
+        "charge", "evmap", "abrp", "adac", "pannenhilfe", "breakdown", "hiking", "bike",
+        "scooter", "car", "auto", "fuel", "tank", "blablacar", "flixbus", "rome2rio",
+        "tripadvisor",
     )
 
     private val SHOPPING_KEYWORDS = listOf(
-        "shop", "store", "amazon", "ebay", "kleinanzeigen", "etsy", "aliexpress",
-        "ikea", "zalando", "otto", "lidl", "aldi", "rewe", "edeka", "kaufland", "dm.",
-        "rossmann", "mediamarkt", "saturn", "decathlon", "deliver", "lieferando",
-        "wolt", "ubereats", "doordash", "food", "pizza", "dhl", "dpd", "hermes",
-        "ups", "fedex", "post", "parcel", "package", "track", "coupon", "deal", "mydealz",
-        "idealo", "geizhals", "vinted", "willhaben", "markt", "grocery", "supermarket",
+        "shop", "store", "buy", "joybuy", "amazon", "ebay", "kleinanzeigen", "etsy",
+        "aliexpress", "ikea", "zalando", "otto", "lidl", "aldi", "rewe", "edeka",
+        "kaufland", "dm.", "rossmann", "mediamarkt", "saturn", "decathlon", "deliver",
+        "lieferando", "wolt", "ubereats", "doordash", "food", "pizza", "kfc", "mcdonald",
+        "burger", "cafe", "coffee", "restaurant", "dhl", "dpd", "hermes", "ups", "fedex",
+        "post", "parcel", "package", "track", "coupon", "deal", "mydealz", "idealo",
+        "geizhals", "vinted", "willhaben", "markt", "grocery", "supermarket",
     )
 
     private val HEALTH_KEYWORDS = listOf(
@@ -155,10 +175,11 @@ object AppAutoGrouper {
     private val GAMES_KEYWORDS = listOf(
         "game", "chess", "lichess", "sudoku", "puzzle", "solitaire", "tetris", "snake",
         "roguelike", "survivor", "brotato", "minecraft", "roblox", "steam", "epicgames",
-        "retroarch", "ppsspp", "dolphin", "citra", "yuzu", "duckstation", "aether",
-        "emulator", "mame", "scummvm", "arcade", "racing", "rpg", "dungeon", "craft",
-        "clash", "brawl", "pokemon", "niantic", "minetest", "luanti", "shatteredpixel",
-        "unciv", "mindustry", "balatro", "slaythespire", "wordle", "crossword",
+        "nintendo", "gigapocalypse", "piplosion", "retroarch", "ppsspp", "dolphin",
+        "citra", "yuzu", "duckstation", "aether", "emulator", "mame", "scummvm",
+        "arcade", "racing", "rpg", "dungeon", "craft", "clash", "brawl", "pokemon",
+        "niantic", "minetest", "luanti", "shatteredpixel", "unciv", "mindustry",
+        "balatro", "slaythespire", "wordle", "crossword",
     )
 
     private val TOOLS_KEYWORDS = listOf(
@@ -170,8 +191,10 @@ object AppAutoGrouper {
         "seedvault", "weather", "breezy", "translate", "deepl", "dictionary", "reader",
         "rss", "feeder", "freshrss", "news", "qr", "barcode", "compass", "level",
         "flashlight", "torch", "wifi", "bluetooth", "nfc", "usb", "homeassistant",
-        "smarthome", "hue", "zigbee", "mqtt", "iot", "remote", "adb", "logcat",
-        "clipboard", "macro", "tasker", "automate", "widget", "wallpaper", "icon",
-        "font", "theme", "battery", "accubattery", "cpu", "disk", "storage", "clean",
+        "smarthome", "smartlife", "tuya", "ewelink", "coolkit", "smarteye", "zuhause",
+        "solar", "isolarcloud", "bambu", "hue", "zigbee", "mqtt", "iot", "remote",
+        "adb", "ashell", "logcat", "clipboard", "macro", "tasker", "automate", "widget",
+        "wallpaper", "watchface", "icon", "font", "theme", "battery", "accubattery",
+        "cpu", "disk", "storage", "clean", "microg", "telefonica", "telekom", "blau",
     )
 }

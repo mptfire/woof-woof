@@ -139,17 +139,21 @@ class AuditEnginesTest {
     }
 
     @Test
-    fun `AppAutoGrouper classifies privacy, finance, work, social, travel, shopping, health, games, tools cleanly`() {
+    fun `AppAutoGrouper classifies privacy, finance, work, social, sports, travel, shopping, health, games, tools cleanly`() {
         assertEquals("Privacy", AppAutoGrouper.classifyOne("com.beemdevelopment.aegis", "Aegis", -1))
         assertEquals("Finance", AppAutoGrouper.classifyOne("com.traderepublic.app", "Trade Republic", -1))
         assertEquals("Finance", AppAutoGrouper.classifyOne("io.trezor.suite", "Trezor Suite", -1))
         assertEquals("Work", AppAutoGrouper.classifyOne("com.termux", "Termux", -1))
         assertEquals("Social", AppAutoGrouper.classifyOne("org.thoughtcrime.securesms", "Signal", -1))
-        assertEquals("Travel", AppAutoGrouper.classifyOne("net.easypark.android", "EasyPark", -1))
-        assertEquals("Shopping", AppAutoGrouper.classifyOne("de.dhl.paket", "DHL", -1))
+        assertEquals("Social", AppAutoGrouper.classifyOne("social.tbone.fork", "T-bone", -1))
+        assertEquals("Sports", AppAutoGrouper.classifyOne("com.hole19golf.hole19.beta", "Hole19", -1))
+        assertEquals("Travel", AppAutoGrouper.classifyOne("de.hafas.android.db", "DB Navigator", -1))
+        assertEquals("Shopping", AppAutoGrouper.classifyOne("de.mcdonalds.mcdonaldsinfoapp", "McDonald's", -1))
+        assertEquals("Shopping", AppAutoGrouper.classifyOne("com.kfc.de.mobileapp", "KFC Germany", -1))
         assertEquals("Health", AppAutoGrouper.classifyOne("nodomain.freeyourgadget.gadgetbridge", "Gadgetbridge", -1))
-        assertEquals("Tools", AppAutoGrouper.classifyOne("org.mozilla.fennec_fdroid", "Fennec", -1))
-        assertEquals("Games", AppAutoGrouper.classifyOne("com.brotato.shooting.survivors.action.roguelike", "Brotato", -1))
+        assertEquals("Tools", AppAutoGrouper.classifyOne("com.tuya.smartlife", "SmartLife", -1))
+        assertEquals("Media", AppAutoGrouper.classifyOne("com.lemon.lvoverseas", "CapCut", -1))
+        assertEquals("Games", AppAutoGrouper.classifyOne("com.Goody.Epic.Gigapocalypse", "Gigapocalypse", -1, isLegacyGame = true))
         assertNull(AppAutoGrouper.classifyOne("com.unknown.xyz", "MysteryApp", -1))
     }
 }

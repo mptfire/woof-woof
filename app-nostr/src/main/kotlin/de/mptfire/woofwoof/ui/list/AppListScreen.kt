@@ -53,8 +53,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mptfire.woofwoof.core.db.AppSnapshotEntity
 import de.mptfire.woofwoof.core.export.GroupPresetCodec
 import de.mptfire.woofwoof.core.repo.ScanRepository
-import de.mptfire.woofwoof.core.uad.UadDatabase
-import de.mptfire.woofwoof.core.uad.UadTier
+import de.mptfire.woofwoof.core.sysinfo.SystemPackageGuide
+import de.mptfire.woofwoof.core.sysinfo.SystemPackageTier
 import de.mptfire.woofwoof.ui.components.AppIcon
 import de.mptfire.woofwoof.ui.components.ManageGroupsDialog
 import de.mptfire.woofwoof.ui.components.MoveToGroupDialog
@@ -103,8 +103,8 @@ fun AppListScreen(
     val listState = rememberLazyListState()
     val dateFmt = remember { SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()) }
 
-    val uadMap by produceState(initialValue = emptyMap()) {
-        value = withContext(Dispatchers.IO) { UadDatabase.ensureLoaded(context) }
+    val sysGuideMap by produceState(initialValue = emptyMap()) {
+        value = withContext(Dispatchers.IO) { SystemPackageGuide.ensureLoaded(context) }
     }
 
     // Auto-scroll to index 0 when sort, filter, system toggle, or query changes!
@@ -417,7 +417,7 @@ fun AppListScreen(
                     items(apps, key = { it.packageName }) { app ->
                         val gName = membership[app.packageName]?.let { groupNamesById[it] }
                         val isSelected = app.packageName in selectedPkgs
-                        val uadTier = if (app.isSystemApp) uadMap[app.packageName]?.tier() else null
+                        val sysTier = if (app.isSystemApp) sysGuideMap[app.packageName]?.tier() else null
                         val dateHint = when (sort) {
                             SortMode.NEWEST -> "inst ${dateFmt.format(Date(app.firstInstallTimeMs))}"
                             SortMode.UPDATED -> "upd ${dateFmt.format(Date(app.lastUpdateTimeMs))}"
@@ -426,7 +426,7 @@ fun AppListScreen(
                         AppRow(
                             app = app,
                             groupName = gName,
-                            uadTier = uadTier,
+                            sysTier = sysTier,
                             dateHint = dateHint,
                             showPackageName = prefs.showPackageNameInList,
                             selected = isSelected,
@@ -479,7 +479,7 @@ fun AppListScreen(
 private fun AppRow(
     app: AppSnapshotEntity,
     groupName: String?,
-    uadTier: UadTier?,
+    sysTier: SystemPackageTier?,
     dateHint: String?,
     showPackageName: Boolean,
     selected: Boolean,
@@ -549,14 +549,14 @@ private fun AppRow(
                         contentColor = MaterialTheme.colorScheme.primary,
                     )
                 }
-                if (uadTier != null) {
-                    val (uBg, uFg) = when (uadTier) {
-                        UadTier.RECOMMENDED -> ext.verifiedBlock to ext.verifiedText
-                        UadTier.ADVANCED -> ext.warnBlock to ext.warnText
-                        UadTier.EXPERT -> ext.emberBlock to ext.emberText
-                        UadTier.UNSAFE -> ext.criticalBlock to ext.criticalText
+                if (sysTier != null) {
+                    val (uBg, uFg) = when (sysTier) {
+                        SystemPackageTier.SAFE -> ext.verifiedBlock to ext.verifiedText
+                        SystemPackageTier.ADVANCED -> ext.warnBlock to ext.warnText
+                        SystemPackageTier.EXPERT -> ext.emberBlock to ext.emberText
+                        SystemPackageTier.UNSAFE -> ext.criticalBlock to ext.criticalText
                     }
-                    TermTag(text = uadTier.label, containerColor = uBg, contentColor = uFg)
+                    TermTag(text = sysTier.label, containerColor = uBg, contentColor = uFg)
                 }
             }
         }

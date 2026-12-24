@@ -42,8 +42,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mptfire.woofwoof.core.db.AppGroupEntity
-import de.mptfire.woofwoof.core.uad.UadDatabase
-import de.mptfire.woofwoof.core.uad.UadTier
+import de.mptfire.woofwoof.core.sysinfo.SystemPackageGuide
+import de.mptfire.woofwoof.core.sysinfo.SystemPackageTier
 import de.mptfire.woofwoof.core.verify.ApkVerifier
 import de.mptfire.woofwoof.core.verify.OfflineVerifyResult
 import de.mptfire.woofwoof.core.verify.OfflineVerifyStatus
@@ -92,7 +92,7 @@ fun AppDetailScreen(
     var showVerifyDialog by remember { mutableStateOf(false) }
     var pathsExpanded by remember { mutableStateOf(false) }
 
-    val uadEntry = remember(packageName) { UadDatabase.lookup(ctx, packageName) }
+    val sysEntry = remember(packageName) { SystemPackageGuide.lookup(ctx, packageName) }
 
     val liveInfo = remember(packageName, app?.lastUpdateTimeMs) {
         runCatching {
@@ -377,13 +377,13 @@ fun AppDetailScreen(
                 }
             }
 
-            // 3. Offline System-App Encyclopedia (read-only)
-            if (uadEntry != null) {
-                val (uBg, uFg) = when (uadEntry.tier()) {
-                    UadTier.RECOMMENDED -> ext.verifiedBlock to ext.verifiedText
-                    UadTier.ADVANCED -> ext.warnBlock to ext.warnText
-                    UadTier.EXPERT -> ext.emberBlock to ext.emberText
-                    UadTier.UNSAFE -> ext.criticalBlock to ext.criticalText
+            // 3. Offline System-App Reference Guide (read-only)
+            if (sysEntry != null) {
+                val (uBg, uFg) = when (sysEntry.tier()) {
+                    SystemPackageTier.SAFE -> ext.verifiedBlock to ext.verifiedText
+                    SystemPackageTier.ADVANCED -> ext.warnBlock to ext.warnText
+                    SystemPackageTier.EXPERT -> ext.emberBlock to ext.emberText
+                    SystemPackageTier.UNSAFE -> ext.criticalBlock to ext.criticalText
                 }
                 TermCard(Modifier.fillMaxWidth().padding(14.dp)) {
                     Row(
@@ -397,16 +397,16 @@ fun AppDetailScreen(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f),
                         )
-                        TermTag(text = uadEntry.tier().label, containerColor = uBg, contentColor = uFg)
+                        TermTag(text = sysEntry.tier().label, containerColor = uBg, contentColor = uFg)
                     }
                     Text(
-                        uadEntry.description,
+                        sysEntry.description,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(top = 6.dp),
                     )
                     Text(
-                        "Offline system package reference (${uadEntry.list}) · informational only",
+                        "Offline system package reference (${sysEntry.list}) · informational only",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp),

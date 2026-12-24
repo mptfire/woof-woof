@@ -18,8 +18,8 @@
 -keepclassmembers class de.mptfire.woofwoof.core.model.** {
     *** Companion;
 }
--keep,includedescriptorclasses class de.mptfire.woofwoof.core.uad.**$$serializer { *; }
--keepclassmembers class de.mptfire.woofwoof.core.uad.** {
+-keep,includedescriptorclasses class de.mptfire.woofwoof.core.sysinfo.**$$serializer { *; }
+-keepclassmembers class de.mptfire.woofwoof.core.sysinfo.** {
     *** Companion;
 }
 -keep,includedescriptorclasses class de.mptfire.woofwoof.core.export.**$$serializer { *; }
